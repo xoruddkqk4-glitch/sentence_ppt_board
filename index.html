@@ -7,8 +7,9 @@
   <meta name="description" content="영어 지문을 문장 성분별 발표 화면으로 보여주는 교실용 앱">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="css/style.css?v=20261122b">
+  <link rel="stylesheet" href="css/style.css?v=20270101a">
   <link rel="stylesheet" href="css/vocabulary.css?v=20261122a">
+  <link rel="stylesheet" href="css/present-tools.css?v=20270101a">
 </head>
 <body>
   <div id="app" class="app-shell" data-mode="input" data-theme="light">
@@ -47,11 +48,11 @@
       <nav class="top-workflow-nav" aria-label="작업 단계">
         <button class="top-workflow-button" type="button" id="headerInputButton">1단계-지문 입력</button>
         <button class="top-workflow-button" type="button" id="headerVocabularyButton">2단계-어휘 분석</button>
-        <button class="top-workflow-button" type="button" id="headerVocabularyShareButton">3단계-어휘 공유</button>
+        <button class="top-workflow-button is-share-stage" type="button" id="headerVocabularyShareButton">3단계-어휘 공유</button>
         <button class="top-workflow-button" type="button" id="headerEditButton">4단계-문장 분석</button>
-        <button class="top-workflow-button" type="button" id="headerPresentButton">5단계-문장 공유</button>
+        <button class="top-workflow-button is-share-stage" type="button" id="headerPresentButton">5단계-문장 공유</button>
         <button class="top-workflow-button" type="button" id="headerAnalysisButton">6단계-지문 분석</button>
-        <button class="top-workflow-button" type="button" id="headerPassageShareButton">7단계-지문 공유</button>
+        <button class="top-workflow-button is-share-stage" type="button" id="headerPassageShareButton">7단계-지문 공유</button>
         <span class="top-workflow-divider" aria-hidden="true">|||</span>
         <button class="top-workflow-button" type="button" id="headerUndoButton" title="Ctrl+Z: 이전으로 돌아가기 (Undo)" disabled>↩️ 되돌리기</button>
         <button class="top-workflow-button" type="button" id="headerRedoButton" title="Ctrl+Y / Ctrl+Shift+Z: 다시 실행 (Redo)" disabled>↪️ 다시 실행</button>
@@ -74,7 +75,7 @@
       <section id="vocabularyShareView" class="view vocabulary-share-view hidden" aria-labelledby="vocabularyShareTitle">
         <div class="toolbar stage-toolbar">
           <div class="stage-toolbar-title"><h2 id="vocabularyShareTitle" class="stage-heading">3단계-어휘 공유</h2><span id="vocabularyShareProgress" class="vocabulary-share-progress" hidden aria-live="polite"></span></div>
-          <div class="stage-context-panel"><div><h3>핵심 어휘 한눈에 보기</h3><p><kbd>0</kbd>: 전체 보기 · <kbd>1</kbd>~<kbd>9</kbd>: 행 보기 · <kbd>←</kbd>/<kbd>→</kbd> 또는 <kbd>클릭</kbd>: 단일 카드의 정보 순차 공개 및 어휘 이동</p></div></div>
+          <div class="stage-context-panel"><div><h3>핵심 어휘 한눈에 보기</h3><p><kbd>0</kbd>: 전체 보기 · <kbd>1</kbd>~<kbd>9</kbd>: 행 보기 · <kbd>←</kbd>/<kbd>→</kbd> 또는 <kbd>클릭</kbd>: 단일 카드의 정보 순차 공개 및 어휘 이동 · <kbd>Z</kbd>: 돋보기(<kbd>Ctrl</kbd>+휠) · <kbd>T</kbd>: 라이브 텍스트 · <kbd>Esc</kbd>: 닫기</p></div></div>
         </div>
         <div id="vocabularyShareContent" class="vocabulary-share-content" aria-live="polite"></div>
       </section>
@@ -230,7 +231,7 @@
           <button class="button primary large" type="button" id="presentNextButton">다음</button>
           <button class="button secondary large" type="button" id="presentLastSentenceButton">마지막 문장</button>
         </div>
-        <p class="keyboard-helper">💡 키보드 좌우 방향키(←, →)로 상세 단계를 공개하고, 상하 방향키(↑, ↓)로 문장 간 이동을 할 수 있습니다.</p>
+        <p class="keyboard-helper">💡 좌우 방향키(←, →): 상세 단계 공개 · 상하 방향키(↑, ↓): 문장 이동 · F: 전체화면 · Z: 돋보기 (Ctrl+휠 크기, 클릭 고정) · T: 라이브 텍스트 · Esc: 닫기/종료</p>
 
         <div id="elementDetailOverlay" class="element-detail-overlay hidden" role="dialog" aria-modal="true" aria-label="요소 상세 보기">
           <div class="element-detail-content">
@@ -337,6 +338,7 @@
 
         <p id="passageShareHelper" class="passage-share-helper"></p>
         <div id="passageShareContent" class="passage-share-content" aria-live="polite"></div>
+        <p class="keyboard-helper">💡 F: 전체화면 · Z: 돋보기 (Ctrl+휠 크기, 클릭 고정) · T: 라이브 텍스트(전체화면) · Esc: 닫기/종료</p>
 
         <!-- 7단계 우리말 주제 대형 모달 (Classroom Big Modal) -->
         <div id="passageShareTopicModal" class="passage-share-topic-modal hidden" role="dialog" aria-modal="true" aria-label="우리말 주제 대형 모달">
@@ -368,6 +370,7 @@
 
   <script src="js/quick-txt-data.js?v=20261122a"></script>
   <script src="js/vocabulary.js?v=20261122a"></script>
+  <script src="js/present-tools.js?v=20270101a"></script>
   <script src="js/main.js?v=20261122c"></script>
 </body>
 </html>

@@ -149,6 +149,32 @@ button {
   color: #ffffff;
 }
 
+.top-workflow-button.is-share-stage {
+  border-color: #34d399;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.top-workflow-button.is-share-stage:hover:not(:disabled),
+.top-workflow-button.is-share-stage.is-current {
+  border-color: #047857;
+  background: #047857;
+  color: #ffffff;
+}
+
+.app-shell[data-theme="dark"] .top-workflow-button.is-share-stage {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+}
+
+.app-shell[data-theme="dark"] .top-workflow-button.is-share-stage:hover:not(:disabled),
+.app-shell[data-theme="dark"] .top-workflow-button.is-share-stage.is-current {
+  border-color: #34d399;
+  background: #059669;
+  color: #ffffff;
+}
+
 .top-workflow-button:disabled {
   opacity: 0.4;
   cursor: not-allowed;

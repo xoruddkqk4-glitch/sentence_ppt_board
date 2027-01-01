@@ -642,6 +642,12 @@ function updateUndoRedoButtons() {
 }
 
 const vocabularyFeature = window.VocabularyFeature.init({ state, elements, pushHistoryState });
+const presentToolsFeature = window.PresentToolsFeature?.init({
+  state,
+  elements,
+  togglePresentFullscreen,
+  togglePassageShareFullscreen
+});
 
 function splitSentences(text) {
   const normalized = normalizeApostrophes(text).trim();
@@ -941,6 +947,7 @@ function setMode(mode) {
   elements.passageShareView.classList.toggle("hidden", mode !== "passage-share");
   updateHeaderWorkflow(mode);
   render();
+  presentToolsFeature?.notifyStateChange?.();
 }
 
 function updateHeaderWorkflow(mode) {
@@ -997,6 +1004,7 @@ function render() {
   if (state.mode === "passage-share") {
     renderPassageShareView();
   }
+  presentToolsFeature?.notifyStateChange?.();
 }
 
 function renderAnalysisView() {
@@ -6301,6 +6309,9 @@ function goToInputStart() {
 }
 
 function setScreenOff(isOff) {
+  if (isOff) {
+    presentToolsFeature?.cleanupAll?.();
+  }
   elements.screenOffOverlay.classList.toggle("hidden", !isOff);
 }
 
