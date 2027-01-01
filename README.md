@@ -576,3 +576,20 @@ Chrome과 Edge 계열 브라우저에서는 TXT 저장 시 저장 위치 선택 
   - `node --check js/main.js`: **PASS** (Exit Code 0)
   - `css/present-tools.css` (`{`/`}` 55/55) 및 `css/style.css` (`{`/`}` 644/644) 중괄호 쌍 검증: **PASS**
   - `index.html` 정적 자산 연결(`css/present-tools.css?v=20270101a`, `js/present-tools.js?v=20270101a`) 및 `is-share-stage` 3개 버튼 적용 확인: **PASS**
+
+
+## [2027-01-01 20:11] 라이브 텍스트 입력창 초기 비율 조정 및 마우스 크기 조절 기능 추가 (Commit ID: b951dc1)
+- **수정 내용**:
+  - **전역 `textarea` 규칙 상속 차단 및 초기 비율 조정 (`css/present-tools.css`)**:
+    - `css/style.css`의 전역 `textarea { min-height: 360px; }` (좁은 화면 `280px`) 및 `:focus`/다크모드 스타일이 `.pt-note-textarea`에 상속되지 않도록 높은 특이도로 `min-height: 0; border: 0; border-radius: 0; background: transparent; color: inherit; outline: none; box-shadow: none;` 명시
+    - `.pt-note-editor-wrap` 초기 `min-width`를 1.5배(`clamp(160px, 14vw, 240px)` → `clamp(240px, 21vw, 360px)`), 초기 `min-height`를 0.5배(`360px`/`280px` → `clamp(140px, 18vh, 180px)`)로 조정하고 세로 패딩(`8px 18px`) 정돈
+  - **마우스 드래그 크기 조절 기능 추가 (`css/present-tools.css`, `js/present-tools.js`)**:
+    - 우측 변(`.is-e`, `ew-resize`), 하단 변(`.is-s`, `ns-resize`), 우하단 모서리 대각선 그립(`.is-se`, `nwse-resize`, 테마별 대비 색상) 3종 핸들 추가 및 돋보기 복제본 내부 숨김 처리
+    - `setPointerCapture` 기반 드래그 리사이즈 바인딩(`NOTE_RESIZE_MIN_W = 160`, `NOTE_RESIZE_MIN_H = 72`), 리사이즈 시 `mousedown` `preventDefault()` 및 `blur` 보호(`!note.isDragging && !note.isResizing`)로 빈 메모 오삭제 방지
+    - 리사이즈 종료 후 `260ms` 배경 클릭 억제 가드, 초기 생성 직후 및 창 리사이즈 시 경계 재클램핑, 돋보기 복제본 실시간 갱신 연동
+  - **캐시 버전 갱신 (`index.html`)**:
+    - `css/present-tools.css?v=20270101b`, `js/present-tools.js?v=20270101b`로 업데이트
+- **검증 결과**:
+  - `node --check js/present-tools.js`: **PASS** (Exit Code 0)
+  - `css/present-tools.css` 중괄호 쌍 검증(`{`/`}` 63/63): **PASS**
+  - `index.html` 버전 쿼리(`20270101b`) 반영 확인: **PASS**
