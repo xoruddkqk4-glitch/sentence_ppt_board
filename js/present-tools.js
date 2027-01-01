@@ -11,6 +11,8 @@
   const NOTE_FONT_MAX = 84;
   const NOTE_FONT_STEP = 4;
   const NOTE_FONT_DEFAULT = 44;
+  const NOTE_RESIZE_MIN_W = 160;
+  const NOTE_RESIZE_MIN_H = 72;
   const NOTE_THEMES = [
     { value: "dark", label: "어두운 배경 + 흰 글씨 + 노란 테두리" },
     { value: "yellow", label: "노란 배경 + 검정 글씨 + 검정 테두리" },
@@ -707,7 +709,10 @@
         y: 0,
         fontSize: NOTE_FONT_DEFAULT,
         theme: "dark",
-        isDragging: false
+        isDragging: false,
+        isResizing: false,
+        customWidth: null,
+        customHeight: null
       };
 
       const noteEl = document.createElement("div");
@@ -808,19 +813,120 @@
       textarea.setAttribute("spellcheck", "false");
       textarea.setAttribute("aria-label", "라이브 텍스트 메모");
 
+      const resizeE = document.createElement("div");
+      resizeE.className = "pt-note-resize-handle is-e";
+      resizeE.title = "드래그하여 가로 크기 조절";
+      resizeE.setAttribute("aria-hidden", "true");
+
+      const resizeS = document.createElement("div");
+      resizeS.className = "pt-note-resize-handle is-s";
+      resizeS.title = "드래그하여 세로 크기 조절";
+      resizeS.setAttribute("aria-hidden", "true");
+
+      const resizeSE = document.createElement("div");
+      resizeSE.className = "pt-note-resize-handle is-se";
+      resizeSE.title = "드래그하여 크기 조절";
+      resizeSE.setAttribute("aria-hidden", "true");
+
       wrap.appendChild(textarea);
       noteEl.appendChild(toolbar);
       noteEl.appendChild(wrap);
+      noteEl.appendChild(resizeE);
+      noteEl.appendChild(resizeS);
+      noteEl.appendChild(resizeSE);
 
       note.el = noteEl;
       note.textarea = textarea;
       note.wrap = wrap;
 
-      // 초기 좌표 클램핑 (상단 툴바 공간 56px 확보)
-      const initialX = clamp(16, Math.round(clientX), Math.max(16, window.innerWidth - 240));
+      // 초기 좌표 클램핑 (상단 툴바 공간 56px 및 확대된 초기 폭 360px 반영)
+      const initialX = clamp(16, Math.round(clientX), Math.max(16, window.innerWidth - 380));
       const initialY = clamp(56, Math.round(clientY), Math.max(56, window.innerHeight - 100));
       applyNotePosition(note, initialX, initialY);
       bringNoteToFront(note);
+
+      // 마우스 드래그 크기 조절 (setPointerCapture)
+      const bindResizeHandle = (handleEl, { resizeX, resizeY }) => {
+        let startX = 0;
+        let startY = 0;
+        let startW = 0;
+        let startH = 0;
+        let resizePointerId = null;
+
+        // 빈 메모 리사이즈 시작 시 textarea blur 오삭제 방지
+        handleEl.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        });
+
+        const stopResize = (event) => {
+          if (!note.isResizing || (resizePointerId !== null && event.pointerId !== resizePointerId)) {
+            return;
+          }
+          try {
+            if (handleEl.hasPointerCapture?.(event.pointerId)) {
+              handleEl.releasePointerCapture(event.pointerId);
+            }
+          } catch (_err) {
+            // 무시
+          }
+          note.isResizing = false;
+          resizePointerId = null;
+          noteEl.classList.remove("is-resizing");
+          suppressBackgroundClicks();
+          scheduleCloneRefresh();
+        };
+
+        handleEl.addEventListener("pointerdown", (event) => {
+          if (event.button !== 0 && event.pointerType === "mouse") return;
+          event.preventDefault();
+          event.stopPropagation();
+          note.isResizing = true;
+          resizePointerId = event.pointerId;
+          bringNoteToFront(note);
+          const wrapRect = wrap.getBoundingClientRect();
+          startX = event.clientX;
+          startY = event.clientY;
+          startW = wrapRect.width;
+          startH = wrapRect.height;
+          noteEl.classList.add("is-resizing");
+          try {
+            handleEl.setPointerCapture?.(event.pointerId);
+          } catch (_err) {
+            // 무시
+          }
+        });
+
+        handleEl.addEventListener("pointermove", (event) => {
+          if (!note.isResizing || (resizePointerId !== null && event.pointerId !== resizePointerId)) {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          const maxW = Math.max(NOTE_RESIZE_MIN_W, window.innerWidth - note.x - 12);
+          const maxH = Math.max(NOTE_RESIZE_MIN_H, window.innerHeight - note.y - 12);
+          if (resizeX) {
+            const nextW = clamp(NOTE_RESIZE_MIN_W, Math.round(startW + (event.clientX - startX)), maxW);
+            note.customWidth = nextW;
+            wrap.style.width = `${nextW}px`;
+            wrap.style.minWidth = "0";
+            wrap.style.maxWidth = "none";
+          }
+          if (resizeY) {
+            const nextH = clamp(NOTE_RESIZE_MIN_H, Math.round(startH + (event.clientY - startY)), maxH);
+            note.customHeight = nextH;
+            wrap.style.minHeight = `${nextH}px`;
+          }
+          scheduleCloneRefresh();
+        });
+
+        handleEl.addEventListener("pointerup", stopResize);
+        handleEl.addEventListener("pointercancel", stopResize);
+      };
+
+      bindResizeHandle(resizeE, { resizeX: true, resizeY: false });
+      bindResizeHandle(resizeS, { resizeX: false, resizeY: true });
+      bindResizeHandle(resizeSE, { resizeX: true, resizeY: true });
 
       // 포인터 드래그 이동 (setPointerCapture)
       let dragOffsetX = 0;
@@ -915,7 +1021,7 @@
       textarea.addEventListener("blur", () => {
         resetScrollOffsets(noteEl, ctx.host);
         suppressBackgroundClicks();
-        if (!note.isDragging && textarea.value.trim() === "") {
+        if (!note.isDragging && !note.isResizing && textarea.value.trim() === "") {
           removeNote(note.id);
           return;
         }
@@ -924,6 +1030,10 @@
 
       notes.push(note);
       layer.appendChild(noteEl);
+
+      // 실제 렌더링된 크기를 기준으로 화면 경계 내 재클램핑
+      const initialClamped = clampNotePosition(note, note.x, note.y);
+      applyNotePosition(note, initialClamped.x, initialClamped.y);
 
       // 즉시 포커스 (preventScroll로 숨겨진 스크롤 오프셋 방지)
       try {
@@ -1118,6 +1228,13 @@
     function handleResize() {
       updateStageScale();
       notes.forEach((note) => {
+        if (note.customWidth !== null) {
+          const maxW = Math.max(NOTE_RESIZE_MIN_W, window.innerWidth - 16);
+          if (note.customWidth > maxW) {
+            note.customWidth = maxW;
+            note.wrap.style.width = `${maxW}px`;
+          }
+        }
         const clamped = clampNotePosition(note, note.x, note.y);
         applyNotePosition(note, clamped.x, clamped.y);
       });
