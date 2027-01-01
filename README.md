@@ -549,3 +549,30 @@ Chrome과 Edge 계열 브라우저에서는 TXT 저장 시 저장 위치 선택 
 - **검증 결과**:
   - `node --check js/main.js`: **PASS** (Exit Code 0)
   - `index.html` 내 `#elementDetailOverlay`가 `#presentView` 내부에 단 1회 존재함 확인: **PASS**
+
+
+## [2027-01-01 20:03] 발표·공유 모드 스포트라이트 돋보기·라이브 텍스트 도구 및 3·5·7단계 버튼 색상 구분 추가 (Commit ID: 0c55ac6)
+- **수정 내용**:
+  - **스포트라이트 Zoom 돋보기 (`css/present-tools.css`, `js/present-tools.js`)**:
+    - 3·5·7단계 공유/발표 모드 및 전체 화면(`document.fullscreenElement`) 지원
+    - 실시간 DOM 복제(중복 `id` 제거, 오버레이/HUD 제외, `<textarea>`/`<input>`/`<select>` 입력값·스크롤 오프셋 동기화, `:fullscreen` 미러링 `.pt-clone-fullscreen`, 윈도우 모드 `position: fixed` 좌표 보정)
+    - `Ctrl(Cmd)+휠` 배율/렌즈 크기 비례 조절(`1.3× ~ 4.5×`, `0.2` 단위, 렌즈 지름 `32% ~ 62%`), 좌클릭 고정/해제 토글(`is-pinned`, 노란 테두리 강조), 우상단 HUD(`🔍`, `📌 고정`, 조작 힌트, `✕`), `MutationObserver`/`resize`/`scroll` 실시간 갱신
+  - **마우스 위치 라이브 텍스트 입력창 (`css/present-tools.css`, `js/present-tools.js`)**:
+    - `T` 단축키 입력 시 현재 마우스 커서 위치(뷰포트 클램핑)에 즉시 포커스되는 메모 창 생성(다중 생성 지원)
+    - CSS Grid `data-replicated-value` 자동 확장, 기본 `44px`/`font-weight: 900` 반응형 스케일링(`--pt-scale`)
+    - 미니 플로팅 툴바(`⠿ 이동` `setPointerCapture` 드래그, `A-`/`A+` `28px ~ 84px`, 고대비 3색 테마 `dark`/`yellow`/`light`, `✕` 개별 삭제) 및 돋보기 복제본 내부 툴바 숨김
+    - `Ctrl(Cmd)+Enter` 입력 완료, 빈 메모 `blur` 자동 삭제, `260ms` 배경 클릭 억제 가드, 내부 이벤트 전파 격리
+  - **단축키·한글 IME·`Esc` 3단계 우선순위·라이프사이클 안정화 (`js/present-tools.js`, `js/main.js`, `index.html`)**:
+    - 한글 자판 대응(`KeyF`/`ㄹ`, `KeyZ`/`ㅋ`, `KeyT`/`ㅅ`), 입력창 편집 중 일반 단축키 차단
+    - `Esc` 3단계 우선순위(1순위: 라이브 텍스트 창 모두 닫기 → 2순위: 돋보기 해제 → 3순위: 전체 화면 종료, 내부 모달 활성 시 모달 닫기 우선)
+    - `navigator.keyboard?.lock?.(["Escape"])`/`unlock?.()` 안전 처리(`file://` 및 미지원 브라우저 무시), 7단계 창 모드 우리말 주제 모달(`T`) 충돌 방지
+    - 페이지/문장/모드 전환, `fullscreenchange`, `beforeunload`, `pagehide` 자동 정리 및 `focus`/`input`/`blur`/전체 화면 종료 시 숨겨진 스크롤 오프셋 초기화
+    - 3·5·7단계 단축키 안내 UI(`Z`, `Ctrl+휠`, `T`, `Esc`) 업데이트 및 7단계 전체 화면 시 하단 단축키 안내줄 숨김
+  - **상단 3·5·7 공유 단계 버튼 전용 배경색 적용 (`index.html`, `css/style.css`)**:
+    - `#headerVocabularyShareButton`, `#headerPresentButton`, `#headerPassageShareButton`에 `is-share-stage` 클래스를 부여해 라이트/다크 모드 에메랄드·민트 계열 고대비 색상 적용
+    - 캐시 갱신을 위해 `css/style.css?v=20270101a`로 버전 업데이트
+- **검증 결과**:
+  - `node --check js/present-tools.js`: **PASS** (Exit Code 0)
+  - `node --check js/main.js`: **PASS** (Exit Code 0)
+  - `css/present-tools.css` (`{`/`}` 55/55) 및 `css/style.css` (`{`/`}` 644/644) 중괄호 쌍 검증: **PASS**
+  - `index.html` 정적 자산 연결(`css/present-tools.css?v=20270101a`, `js/present-tools.js?v=20270101a`) 및 `is-share-stage` 3개 버튼 적용 확인: **PASS**
